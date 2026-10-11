@@ -37,10 +37,15 @@ class IngressApiKey(models.Model):
     prefix = models.CharField(unique=True)
     key_hash = models.CharField(unique=True)
 
-class LLMProvider(models.TextChoices):
+class LLMProvider(models.TextChoices): # Don't change that often, enum is ok
     OPENAI = "OPENAI", "OpenAI"
     GOOGLE = "GOOGLE", "Google"
     ANTHROPIC = "ANTHROPIC", "Anthropic"
+
+class ProviderModels(models.Model):
+    provider =  models.CharField(max_length=32, choices=LLMProvider.choices, default=LLMProvider.GOOGLE)
+    model_slug = models.CharField(max_length=128)
+    model_name = models.CharField()
 
 class Agent(models.Model):
     name = models.CharField(max_length=256, default="My New Agent")
@@ -50,7 +55,7 @@ class Agent(models.Model):
     ingress_key = models.ForeignKey(IngressApiKey, on_delete=models.CASCADE, null=True) #TODO: change activity status
     egress_key = EncryptedCharField(null=False)
 
-    provider =  models.CharField(max_length=32, choices=LLMProvider.choices, default=LLMProvider.GOOGLE)
+    provider_model = models.ForeignKey(ProviderModels, on_delete=models.CASCADE) 
     company = models.ForeignKey(Company, on_delete=models.CASCADE)
 
 

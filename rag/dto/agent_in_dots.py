@@ -7,6 +7,10 @@ from rag.models import LLMProvider
 class CreateAgentDto(Schema):
     name: str = Field(min_length=3, max_length=128)
     description: Optional[str]
-    keyId: Optional[int]
+    key_id: Optional[int]
     egress_key : str
-    provider : LLMProvider = LLMProvider.GOOGLE  
+    provider_model_id : int
+
+@dataclass(frozen=True)
+class AgentQueryDto(Schema):
+    text: str

@@ -1,5 +1,5 @@
 from ninja_extra import api_controller, ControllerBase,http_post,http_get
-from rag.dto.agent_in_dots import CreateAgentDto
+from rag.dto.agent_in_dots import CreateAgentDto, AgentQueryDto
 from rag.dto.agent_out_dtos import AgentCreatedDto
 from rag.services.agent_managment_service import AgentService
 
@@ -22,6 +22,12 @@ class AgentController(ControllerBase):
     def create_agent(self, companyId: int, payload: CreateAgentDto):
         agent = self.__agent_service.create_agent(companyId, payload)
         return 201, AgentCreatedDto(agent.pk)
+
+    @http_post("/{companyId}/{agentId}/query")
+    def query_agent(self, companyId: int, agentId: int, payload: AgentQueryDto):
+        return {"res":self.__agent_service.query_agent(companyId, agentId, payload) }
+
+
         
         
         
