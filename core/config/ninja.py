@@ -1,4 +1,5 @@
 from ninja_extra import NinjaExtraAPI
+from rag.controllers import agent_controller
 
 
 api = NinjaExtraAPI(
@@ -7,5 +8,5 @@ api = NinjaExtraAPI(
     docs_url="/docs",
 )
 
-api.auto_discover_controllers()
+api.register_controllers(agent_controller.AgentController)
 
