@@ -42,6 +42,7 @@ class LLMProvider(models.TextChoices): # Don't change that often, enum is ok
     OPENAI = "OPENAI", "OpenAI"
     GOOGLE = "GOOGLE", "Google"
     ANTHROPIC = "ANTHROPIC", "Anthropic"
+    GROQ = "GROQ", "Groq"
 
 class MessageSender(models.TextChoices):
     AGENT = "AGENT", "Agent",
