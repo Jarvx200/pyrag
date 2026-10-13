@@ -6,5 +6,13 @@ from dataclasses import dataclass
 class AgentCreatedDto:
     id : int
 
+@dataclass(frozen=True)
+class CompanyAgentDto:
+    id: int 
+    name: str
+    description: str
+    provider_company: str
+    slug: str
+
 
 

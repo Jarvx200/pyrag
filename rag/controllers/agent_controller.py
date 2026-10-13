@@ -1,7 +1,8 @@
 from ninja_extra import api_controller, ControllerBase,http_post,http_get
 from rag.dto.agent_in_dots import CreateAgentDto, AgentQueryDto
-from rag.dto.agent_out_dtos import AgentCreatedDto
+from rag.dto.agent_out_dtos import AgentCreatedDto, CompanyAgentDto
 from rag.services.agent_managment_service import AgentService
+from typing import cast
 
 
 @api_controller("/agent", tags=["Agents"])
@@ -11,11 +12,19 @@ class AgentController(ControllerBase):
         super().__init__()
         self.__agent_service = agent_service
 
-    @http_get("/{companyId}")
+    @http_get("/{companyId}", response={200:list[CompanyAgentDto]})
     def get_company_agents(self, companyId: int):
-        return { 
-            "id":companyId
-        }
+        agents : list[CompanyAgentDto] = list(map(
+            lambda a: CompanyAgentDto(
+                id=a.pk,
+                name=a.name,
+                description=a.description,
+                provider_company=a.provider_model.provider,
+                slug=a.provider_model.model_name
+            ),
+            self.__agent_service.get_company_agents(companyId) 
+        ))
+        return agents
 
 
     @http_post("/{companyId}", response={201:AgentCreatedDto})

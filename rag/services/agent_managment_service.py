@@ -58,3 +58,6 @@ class AgentService:
         res = await qs.querryAgent(payload.text)
 
         return res
+
+    def get_company_agents(self, companyId: int ):
+        return Agent.objects.select_related('provider_model').filter(company=companyId)
