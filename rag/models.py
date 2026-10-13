@@ -1,5 +1,6 @@
 from typing import Any
 from cryptography import fernet
+from django.utils import timezone
 
 from django.db import models
 from tenant_api.models import Company
@@ -42,6 +43,10 @@ class LLMProvider(models.TextChoices): # Don't change that often, enum is ok
     GOOGLE = "GOOGLE", "Google"
     ANTHROPIC = "ANTHROPIC", "Anthropic"
 
+class MessageSender(models.TextChoices):
+    AGENT = "AGENT", "Agent",
+    USER = "USER", "User"
+
 class ProviderModels(models.Model):
     provider =  models.CharField(max_length=32, choices=LLMProvider.choices, default=LLMProvider.GOOGLE)
     model_slug = models.CharField(max_length=128)
@@ -58,6 +63,16 @@ class Agent(models.Model):
     provider_model = models.ForeignKey(ProviderModels, on_delete=models.CASCADE) 
     company = models.ForeignKey(Company, on_delete=models.CASCADE)
 
+class Conversation(models.Model):
+    agent = models.ForeignKey(Agent, on_delete=models.SET_NULL, null=True) 
+    start_date = models.DateTimeField(default=timezone.now)
+    integrity = models.CharField(max_length=512)
+
+class Message(models.Model):
+    message_id: int
+    sender = models.CharField(max_length=32, choices=MessageSender.choices, default=MessageSender.AGENT)
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE)
+     
 
 
    

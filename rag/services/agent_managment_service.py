@@ -1,7 +1,10 @@
 from rag.dto.agent_in_dots import CreateAgentDto,AgentQueryDto
-from rag.models import Agent, IngressApiKey,ProviderModels,LLMProvider
+from rag.models import Agent, IngressApiKey,ProviderModels,LLMProvider,Conversation
 from tenant_api.models import Company
 from .querrying.querry_strategies import QuerryFactory,QuerryStrategy
+from rag.services.agent_context.agent_contex import AgentRedisContext,IAgentContext
+from rag.services.agent_context.agent_conv_dtos import Message
+from core.config.redis import get_redis
 
 
 class AgentService:
@@ -16,20 +19,42 @@ class AgentService:
         )
         return agent
 
-    def query_agent(self, company_id, agent_id, payload:AgentQueryDto):
+    async def __get_agent_context(self, agent_id: int, conversation_id: int):
+        try:
+            conversation = await Conversation.objects.aget(agent=agent_id, id=conversation_id)
+            raise NotImplemented
+        except Conversation.DoesNotExist:
+            context = AgentRedisContext(rclient=get_redis(),
+                                        conversation_id=conversation_id,
+                                        agent_id=agent_id
+            )
+            return context
 
-        a = Agent.objects.get(id=agent_id)
 
+       
+
+        
+    async def query_agent(self, company_id:int, agent_id:int, conversation_id:int, payload:AgentQueryDto):
+
+        a = ( 
+            await Agent.objects.select_related("provider_model") # stop django from lazy sync fk preload
+            .aget(id=agent_id)
+        )
         if not a:
             raise RuntimeError("Agent not found") # TODO: Replace
 
         agent_provider_model, egress_key = a.provider_model, a.egress_key
 
+        
+        context = await self.__get_agent_context(agent_id, conversation_id)
+
+        
         qs : QuerryStrategy =  QuerryFactory.create_querry_strategy(provider=LLMProvider(agent_provider_model.provider), 
                                              model=agent_provider_model.model_name, 
-                                             egress_key=a.egress_key 
+                                             egress_key=a.egress_key,
+                                             context=context
                                             )
 
-        res = qs.querryAgent(payload.text)
+        res = await qs.querryAgent(payload.text)
 
         return res

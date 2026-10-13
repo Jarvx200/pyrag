@@ -23,9 +23,13 @@ class AgentController(ControllerBase):
         agent = self.__agent_service.create_agent(companyId, payload)
         return 201, AgentCreatedDto(agent.pk)
 
-    @http_post("/{companyId}/{agentId}/query")
-    def query_agent(self, companyId: int, agentId: int, payload: AgentQueryDto):
-        return {"res":self.__agent_service.query_agent(companyId, agentId, payload) }
+    @http_post("/{companyId}/{agentId}/query/{conversationId}")
+    async def query_agent(self, companyId: int, 
+                    agentId: int, 
+                    conversationId: int,
+                    payload: AgentQueryDto
+                    ):
+        return {"res":await self.__agent_service.query_agent(companyId, agentId, conversationId, payload) }
 
 
         
