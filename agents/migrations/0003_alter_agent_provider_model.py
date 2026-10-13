@@ -7,14 +7,14 @@ import django.db.models.deletion
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('rag', '0002_providermodels_model_name'),
+        ('agents', '0002_providermodels_model_name'),
     ]
 
     operations = [
         migrations.AlterField(
             model_name='agent',
             name='provider_model',
-            field=models.ForeignKey(default=1, on_delete=django.db.models.deletion.CASCADE, to='rag.providermodels'),
+            field=models.ForeignKey(default=1, on_delete=django.db.models.deletion.CASCADE, to='agents.providermodels'),
             preserve_default=False,
         ),
     ]

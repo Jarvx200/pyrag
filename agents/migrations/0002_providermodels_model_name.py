@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('rag', '0001_initial'),
+        ('agents', '0001_initial'),
     ]
 
     operations = [

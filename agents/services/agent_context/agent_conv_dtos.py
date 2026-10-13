@@ -1,6 +1,6 @@
 from ninja import Schema, Field
 from dataclasses import dataclass
-from rag.models import MessageSender
+from agents.models import MessageSender
 
 
 class Message(Schema):

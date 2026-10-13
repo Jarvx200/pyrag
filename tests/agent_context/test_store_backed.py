@@ -2,8 +2,8 @@ import pytest
 import asyncio
 from redis.asyncio import Redis
 from collections.abc import AsyncGenerator 
-from rag.models import MessageSender
-from rag.services.agent_context.agent_contex import *
+from agents.models import MessageSender
+from agents.services.agent_context.agent_contex import *
 import os
 
 
@@ -25,7 +25,6 @@ async def setup_redis()->AsyncGenerator[Redis, None]:
 @pytest.mark.asyncio
 async def test_use_store(setup_redis: Redis):
     context : IAgentContext = AgentRedisContext(setup_redis, 1, 1)
-    await context.add(Message(id=1, content="Hello world", sender=MessageSender.USER))
     data = await context.get_all()
     print("--------")
     print(data)

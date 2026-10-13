@@ -1,9 +1,9 @@
-from rag.dto.agent_in_dots import CreateAgentDto,AgentQueryDto
-from rag.models import Agent, IngressApiKey,ProviderModels,LLMProvider,Conversation
+from agents.dto.agent_in_dots import CreateAgentDto,AgentQueryDto, PatchAgentDto
+from agents.models import Agent, IngressApiKey,ProviderModels,LLMProvider,Conversation
 from tenant_api.models import Company
 from .querrying.querry_strategies import QuerryFactory,QuerryStrategy
-from rag.services.agent_context.agent_contex import AgentRedisContext,IAgentContext
-from rag.services.agent_context.agent_conv_dtos import Message
+from agents.services.agent_context.agent_contex import AgentRedisContext,IAgentContext
+from agents.services.agent_context.agent_conv_dtos import Message
 from core.config.redis import get_redis
 
 
@@ -61,3 +61,6 @@ class AgentService:
 
     def get_company_agents(self, companyId: int ):
         return Agent.objects.select_related('provider_model').filter(company=companyId)
+
+    def patch_agent(self, companyId: int, agentId:int , payload:PatchAgentDto):
+        raise NotImplemented

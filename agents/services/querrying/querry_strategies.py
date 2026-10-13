@@ -1,8 +1,8 @@
 from abc import ABC,abstractmethod
 from typing import Any
 from google import genai
-from rag.models import LLMProvider, MessageSender
-from rag.services.agent_context.agent_contex import IAgentContext, Message
+from agents.models import LLMProvider, MessageSender
+from agents.services.agent_context.agent_contex import IAgentContext, Message
 from asyncio import to_thread
 from google.genai import types
 from groq import AsyncGroq

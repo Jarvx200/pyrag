@@ -1,7 +1,7 @@
-from ninja_extra import api_controller, ControllerBase,http_post,http_get
-from rag.dto.agent_in_dots import CreateAgentDto, AgentQueryDto
-from rag.dto.agent_out_dtos import AgentCreatedDto, CompanyAgentDto
-from rag.services.agent_managment_service import AgentService
+from ninja_extra import api_controller, ControllerBase,http_post,http_get,http_patch
+from agents.dto.agent_in_dots import CreateAgentDto, AgentQueryDto, PatchAgentDto
+from agents.dto.agent_out_dtos import AgentCreatedDto, CompanyAgentDto
+from agents.services.agent_managment_service import AgentService
 from typing import cast
 
 
@@ -26,6 +26,9 @@ class AgentController(ControllerBase):
         ))
         return agents
 
+    @http_patch("/{companyId}", response={200:None})
+    def update_company_agent(self, companyId: int, agentId: int, payload: PatchAgentDto):
+        self.__agent_service.patch_agent(companyId, agentId, payload)
 
     @http_post("/{companyId}", response={201:AgentCreatedDto})
     def create_agent(self, companyId: int, payload: CreateAgentDto):

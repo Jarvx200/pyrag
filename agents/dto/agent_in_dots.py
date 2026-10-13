@@ -1,7 +1,7 @@
 from ninja import Schema, Field
 from typing import Optional
 from dataclasses import dataclass
-from rag.models import LLMProvider
+from agents.models import LLMProvider
 
 @dataclass(frozen=True)
 class CreateAgentDto(Schema):
@@ -14,3 +14,11 @@ class CreateAgentDto(Schema):
 @dataclass(frozen=True)
 class AgentQueryDto(Schema):
     text: str
+
+@dataclass(frozen=True)
+class PatchAgentDto(Schema):
+    name: str | None
+    description: str | None
+    active: bool | None
+    ingress_key : int | None
+    provider_model : int | None

@@ -1,5 +1,5 @@
 from ninja_extra import NinjaExtraAPI
-from rag.controllers import agent_controller
+from agents.controllers import agent_controller
 
 
 api = NinjaExtraAPI(

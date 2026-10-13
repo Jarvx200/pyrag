@@ -2,7 +2,7 @@
 
 from django.db import migrations, models
 import django.db.models.deletion
-import rag.models
+import agents.models
 
 
 class Migration(migrations.Migration):
@@ -39,10 +39,10 @@ class Migration(migrations.Migration):
                 ('name', models.CharField(default='My New Agent', max_length=256)),
                 ('description', models.CharField(max_length=1024)),
                 ('active', models.BooleanField(default=True)),
-                ('egress_key', rag.models.EncryptedCharField()),
+                ('egress_key', agents.models.EncryptedCharField()),
                 ('company', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='tenant_api.company')),
-                ('ingress_key', models.ForeignKey(null=True, on_delete=django.db.models.deletion.CASCADE, to='rag.ingressapikey')),
-                ('provider_model', models.ForeignKey(null=True, on_delete=django.db.models.deletion.CASCADE, to='rag.providermodels')),
+                ('ingress_key', models.ForeignKey(null=True, on_delete=django.db.models.deletion.CASCADE, to='agents.ingressapikey')),
+                ('provider_model', models.ForeignKey(null=True, on_delete=django.db.models.deletion.CASCADE, to='agents.providermodels')),
             ],
         ),
     ]
