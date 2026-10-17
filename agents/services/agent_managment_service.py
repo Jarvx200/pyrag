@@ -1,8 +1,11 @@
+import datetime
+
 from agents.dto.agent_in_dots import CreateAgentDto,AgentQueryDto, PatchAgentDto
 from agents.models import Agent, IngressApiKey,ProviderModels,LLMProvider,Conversation
 from tenant_api.models import Company
 from .querrying.querry_strategies import QuerryFactory,QuerryStrategy
-from agents.services.agent_context.agent_contex import AgentRedisContext,IAgentContext
+from agents.services.agent_context.agent_contex import AgentRedisContext, IAgentContext, ReadCacheDoubleWriteDecorator, \
+    AgentDbContext
 from agents.services.agent_context.agent_conv_dtos import Message
 from core.config.redis import get_redis
 
@@ -19,22 +22,28 @@ class AgentService:
         )
         return agent
 
-    async def __get_agent_context(self, agent_id: int, conversation_id: int):
-        try:
-            conversation = await Conversation.objects.aget(agent=agent_id, id=conversation_id)
-            raise NotImplemented
-        except Conversation.DoesNotExist:
-            context = AgentRedisContext(rclient=get_redis(),
-                                        conversation_id=conversation_id,
-                                        agent_id=agent_id
-            )
-            return context
+    async def __get_agent_context(self, agent_id: int, conversation_id: int ) -> IAgentContext:
+        cont :IAgentContext = ReadCacheDoubleWriteDecorator(
+          agent_id=agent_id,
+          conversation_id=conversation_id,
+          cache_context=AgentRedisContext(
+              rclient=get_redis(),
+              conversation_id=conversation_id,
+              agent_id=agent_id,
+          ),
+          db_context=AgentDbContext(
+              conversation_id, agent_id
+          )
+        )
+
+        return cont
+
 
 
        
 
         
-    async def query_agent(self, company_id:int, agent_id:int, conversation_id:int, payload:AgentQueryDto):
+    async def query_agent(self, company_id:int, agent_id:int, conversation_id:int ,payload:AgentQueryDto):
 
         a = ( 
             await Agent.objects.select_related("provider_model") # stop django from lazy sync fk preload
@@ -58,6 +67,17 @@ class AgentService:
         res = await qs.querryAgent(payload.text)
 
         return res
+
+    async def create_conversation(self, company_id: int, agent_id: int, payload: AgentQueryDto):
+        new_conversation = await Conversation.objects.acreate(
+            agent_id=agent_id,
+            start_date=datetime.datetime.now(),
+        )
+        c_id = new_conversation.id
+
+        res = await self.query_agent(company_id=company_id, agent_id=agent_id, conversation_id=c_id, payload=payload)
+
+        return res, new_conversation
 
     def get_company_agents(self, companyId: int ):
         return Agent.objects.select_related('provider_model').filter(company=companyId)

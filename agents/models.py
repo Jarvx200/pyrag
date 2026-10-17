@@ -65,13 +65,13 @@ class Agent(models.Model):
     company = models.ForeignKey(Company, on_delete=models.CASCADE)
 
 class Conversation(models.Model):
-    agent = models.ForeignKey(Agent, on_delete=models.SET_NULL, null=True) 
+    agent = models.ForeignKey(Agent, on_delete=models.SET_NULL, null=True)
     start_date = models.DateTimeField(default=timezone.now)
-    integrity = models.CharField(max_length=512)
 
 class Message(models.Model):
-    message_id: int
+    conv_order = models.IntegerField()
     sender = models.CharField(max_length=32, choices=MessageSender.choices, default=MessageSender.AGENT)
+    content = models.CharField(null=True)
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE)
      
 

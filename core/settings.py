@@ -43,7 +43,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'ninja_extra',
     'tenant_api.apps.TenantApiConfig',
-    'agents.apps.AgentsConfig'
+    'agents.apps.AgentsConfig',
+    'rag.apps.RagConfig'
 ]
 
 MIDDLEWARE = [

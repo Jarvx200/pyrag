@@ -14,5 +14,15 @@ class CompanyAgentDto:
     provider_company: str
     slug: str
 
+@dataclass(frozen=True)
+class AgentReplyDto:
+    m_id: int
+    content: str
+
+@dataclass(frozen=True)
+class CreateConversationDto:
+    conv_id: int
+    reply: AgentReplyDto
+
 
 

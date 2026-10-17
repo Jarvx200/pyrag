@@ -1,6 +1,8 @@
+from dataclasses import asdict
+
 from ninja_extra import api_controller, ControllerBase,http_post,http_get,http_patch
 from agents.dto.agent_in_dots import CreateAgentDto, AgentQueryDto, PatchAgentDto
-from agents.dto.agent_out_dtos import AgentCreatedDto, CompanyAgentDto
+from agents.dto.agent_out_dtos import AgentCreatedDto, CompanyAgentDto, AgentReplyDto, CreateConversationDto
 from agents.services.agent_managment_service import AgentService
 from typing import cast
 
@@ -35,15 +37,23 @@ class AgentController(ControllerBase):
         agent = self.__agent_service.create_agent(companyId, payload)
         return 201, AgentCreatedDto(agent.pk)
 
-    @http_post("/{companyId}/{agentId}/query/{conversationId}")
-    async def query_agent(self, companyId: int, 
-                    agentId: int, 
-                    conversationId: int,
-                    payload: AgentQueryDto
+    @http_post("/{company_id}/{agent_id}/query/{conv_id}")
+    async def query_agent(self, 
+                    company_id: int, 
+                    agent_id: int, 
+                    conv_id: int,
+                    payload: AgentQueryDto,
                     ):
-        return {"res":await self.__agent_service.query_agent(companyId, agentId, conversationId, payload) }
+        r_mes = await self.__agent_service.query_agent(company_id, agent_id, conv_id, payload)
+        return asdict(AgentReplyDto(r_mes.conv_order, r_mes.content))
 
-
-        
+    @http_post("/{company_id}/{agent_id}/query")
+    async def create_conversation(self,
+                                company_id: int,
+                                agent_id: int,   
+                                payload: AgentQueryDto
+                                ):
+        r_mes, new_conversation = await self.__agent_service.create_conversation(company_id, agent_id, payload)
+        return asdict(CreateConversationDto(conv_id=new_conversation.pk, reply=AgentReplyDto(r_mes.conv_order, r_mes.content)))
         
         

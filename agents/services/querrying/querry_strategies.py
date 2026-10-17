@@ -23,30 +23,13 @@ class QuerryStrategy(ABC):
         self._eggress = eggress_key
 
     async def querryAgent(self, text:str) -> Message:
-       
-
-        last_message = await self._context.get_last()
-
-        user_message = Message(
-                id= last_message.id+1 if last_message else 0,
-                sender=MessageSender.USER,
-                content=text
-        ) 
-        await self._context.add(user_message)
+        user_message = await self._context.add(text, MessageSender.USER)
 
         log = (await self._context.get_all())[:QuerryStrategy.MAX_HISTORY_SIZE]
 
         response = await self._call_model(user_message, log)
 
-
-
-        ai_message = Message(
-                id= user_message.id+1,
-                sender=MessageSender.AGENT,
-                content=response
-        )
-        
-        await self._context.add(ai_message)
+        ai_message = await self._context.add(response, MessageSender.AGENT)
 
         return ai_message
         
