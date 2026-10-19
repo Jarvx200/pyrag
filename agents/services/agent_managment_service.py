@@ -98,4 +98,4 @@ class AgentService:
         return list(ProviderModels.objects.values_list('provider', flat=True).distinct())
 
     def get_provider_models(self, provider: str):
-        return list(ProviderModels.objects.filter(provider=provider).values_list('model_name','model_slug'))
+        return list(ProviderModels.objects.filter(provider=provider).values_list('id', 'model_name', 'model_slug'))

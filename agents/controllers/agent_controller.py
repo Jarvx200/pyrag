@@ -22,7 +22,7 @@ class AgentController(ControllerBase):
     @http_get('/providers/{provider}/models', response={200:list[ProviderModelDto]})
     def get_providers_models(self, provider: str):
         models = self.__agent_service.get_provider_models(provider)
-        return [ ProviderModelDto(n,s) for n,s in models ]
+        return [ProviderModelDto(model_id, name, slug) for model_id, name, slug in models]
 
     @http_get("/{companyId}", response={200:list[CompanyAgentDto]})
     def get_company_agents(self, companyId: int):
