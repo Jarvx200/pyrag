@@ -10,11 +10,11 @@ class RagCorpusController(ControllerBase):
     def __init__(self, rag_store_service: RagStoreService):
         self.__rag_store_service = rag_store_service
 
-    @http_post("/{company_id}/store", tags=["Corpus"], response={201: RagStoreOutDto.CreateRagStoreOutDto})
+    @http_post("/{company_id}/store", tags=["Store"], response={201: RagStoreOutDto.CreateRagStoreOutDto})
     def create_store(self, company_id: int, payload: RagStoreInDto.CreateRagStoreInDto):
         return RagStoreOutDto.CreateRagStoreOutDto(self.__rag_store_service.create_store(company_id, payload).id)
 
-    @http_get("/{company_id}/store/{store_id}", tags=["Corpus"])
+    @http_get("/{company_id}/store/{store_id}", tags=["Store"])
     def get_store(self, company_id: int, store_id: int):
         store = self.__rag_store_service.get_store(store_id=store_id)
         return RagStoreOutDto.GetRagStoreOutDto(
@@ -35,4 +35,20 @@ class RagCorpusController(ControllerBase):
             id=u_doc.pk,
             file_name=u_doc.name,
         )
+
+    @http_get("/{company_id}/stores", tags=['Store'], response={200: list[RagStoreOutDto.GetRagStoreOutDto]})
+    def get_stores(self, company_id: int):
+        rag_stores = self.__rag_store_service.get_company_stores(company_id)
+        store_dtos = []
+        for rs in rag_stores:
+            store_dtos.append(RagStoreOutDto.GetRagStoreOutDto(
+                id=rs.pk,
+                name=rs.name,
+                description=rs.description,
+                company_id=company_id,
+            ))
+
+        return store_dtos
+
+
 

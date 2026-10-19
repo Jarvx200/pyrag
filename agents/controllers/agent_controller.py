@@ -3,6 +3,7 @@ from dataclasses import asdict
 from ninja_extra import api_controller, ControllerBase,http_post,http_get,http_patch
 from agents.dto.agent_in_dots import CreateAgentDto, AgentQueryDto, PatchAgentDto
 from agents.dto.agent_out_dtos import AgentCreatedDto, CompanyAgentDto, AgentReplyDto, CreateConversationDto
+from agents.dto.provider_in_dtos import ProviderModelDto
 from agents.services.agent_managment_service import AgentService
 from typing import cast
 
@@ -13,6 +14,15 @@ class AgentController(ControllerBase):
     def __init__(self, agent_service:AgentService) -> None:
         super().__init__()
         self.__agent_service = agent_service
+
+    @http_get('/providers', response={200:list[str]})
+    def get_providers(self):
+        return self.__agent_service.get_providers()
+
+    @http_get('/providers/{provider}/models', response={200:list[ProviderModelDto]})
+    def get_providers_models(self, provider: str):
+        models = self.__agent_service.get_provider_models(provider)
+        return [ ProviderModelDto(n,s) for n,s in models ]
 
     @http_get("/{companyId}", response={200:list[CompanyAgentDto]})
     def get_company_agents(self, companyId: int):
@@ -61,5 +71,6 @@ class AgentController(ControllerBase):
     def add_store_agent(self, company_id: int, agent_id: int, store_id: int):
         self.__agent_service.add_rag_store(company_id, agent_id, store_id)
         return 200
-        
+
+
         

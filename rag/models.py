@@ -11,7 +11,7 @@ class RagStore(models.Model):
     name = models.CharField(max_length=64)
     description = models.TextField(blank=True)
 
-    company = models.ForeignKey(Company, on_delete=models.CASCADE)
+    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='rag_store')
     agents = models.ManyToManyField(Agent, null=True, blank=True, related_name='rag_store')
 
 class DocumentTypes(models.TextChoices):

@@ -12,6 +12,8 @@ from rag.service.document_parser.document_parser import DocumentParserStrategy, 
 from sentence_transformers import SentenceTransformer
 from qdrant_client.models import Distance
 
+from tenant_api.models import Company
+
 
 class RagStoreService:
 
@@ -81,6 +83,11 @@ class RagStoreService:
         )
 
         return p_doc
+
+    def get_company_stores(self, company_id):
+        c = Company.objects.prefetch_related('rag_store').get(pk=company_id)
+        return c.rag_store.all()
+
 
 
 

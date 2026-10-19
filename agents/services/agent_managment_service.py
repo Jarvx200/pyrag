@@ -93,3 +93,9 @@ class AgentService:
         a = Agent.objects.get(id=agent_id)
         a.rag_store.add(store_id)
         return
+
+    def get_providers(self):
+        return list(ProviderModels.objects.values_list('provider', flat=True).distinct())
+
+    def get_provider_models(self, provider: str):
+        return list(ProviderModels.objects.filter(provider=provider).values_list('model_name','model_slug'))
