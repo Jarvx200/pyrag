@@ -54,9 +54,9 @@ class RagStoreService:
                                 doc_type=mime)
 
 
-        doc_text = await dps.parse_document(document)
+        doc_text = [await dps.parse_document(document)]
 
-        embeddings = [await asyncio.to_thread(RagStoreService.__embedding_model.encode, doc_text)]
+        embeddings = await asyncio.to_thread(RagStoreService.__embedding_model.encode, doc_text)
 
         # single chunk for test, in the future it will be sent to celery
         points = [

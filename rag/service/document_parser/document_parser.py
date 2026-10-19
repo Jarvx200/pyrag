@@ -4,10 +4,13 @@ from unittest import case
 import magic
 from ninja import UploadedFile
 
+__CHUNK_SIZE = 256
+
 class DocumentParserStrategy(ABC):
     @abstractmethod
     async def parse_document(self, document: UploadedFile) -> str:
         pass
+
 
 class TextDocumentParserStrategy(DocumentParserStrategy):
     async def parse_document(self, document: UploadedFile) -> str:
