@@ -12,7 +12,7 @@ class RagStore(models.Model):
     description = models.TextField(blank=True)
 
     company = models.ForeignKey(Company, on_delete=models.CASCADE)
-    agents = models.ManyToManyField(Agent, null=True, blank=True)
+    agents = models.ManyToManyField(Agent, null=True, blank=True, related_name='rag_store')
 
 class DocumentTypes(models.TextChoices):
     PDF = "PDF", 'pdf'

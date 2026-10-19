@@ -18,18 +18,18 @@ class RagStoreService:
     __embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
 
     @staticmethod
-    def __qdrant_collection_key(company_id: int, store_id: int):
+    def qdrant_collection_key(company_id: int, store_id: int):
         return f"RAG-{company_id}-{store_id}"
 
     def create_store(self, company_id: int, payload: CreateRagStoreInDto) -> RagStore:
         qdrant = get_qdrant()
         store = RagStore.objects.create(name=payload.name, description=payload.description, company_id=company_id)
 
-        if qdrant.collection_exists(RagStoreService.__qdrant_collection_key(company_id, store.pk)):
+        if qdrant.collection_exists(RagStoreService.qdrant_collection_key(company_id, store.pk)):
             raise RuntimeError(f"RagStore with name {payload.name} already exists")
 
         qdrant.create_collection(
-            collection_name=RagStoreService.__qdrant_collection_key(company_id, store.pk),
+            collection_name=RagStoreService.qdrant_collection_key(company_id, store.pk),
             vectors_config= VectorParams (
                 size=384,
                 distance=Distance.DOT,
@@ -75,7 +75,7 @@ class RagStoreService:
         ]
 
         await qdrant.upsert(
-            collection_name=RagStoreService.__qdrant_collection_key(company_id, store_id),
+            collection_name=RagStoreService.qdrant_collection_key(company_id, store_id),
             points=points,
             wait=True,
         )

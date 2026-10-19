@@ -2,6 +2,7 @@ import datetime
 
 from agents.dto.agent_in_dots import CreateAgentDto,AgentQueryDto, PatchAgentDto
 from agents.models import Agent, IngressApiKey,ProviderModels,LLMProvider,Conversation
+from rag.models import RagStore
 from tenant_api.models import Company
 from .querrying.querry_strategies import QuerryFactory,QuerryStrategy
 from agents.services.agent_context.agent_contex import AgentRedisContext, IAgentContext, ReadCacheDoubleWriteDecorator, \
@@ -53,15 +54,16 @@ class AgentService:
             raise RuntimeError("Agent not found") # TODO: Replace
 
         agent_provider_model, egress_key = a.provider_model, a.egress_key
+        rag_stores = [ int(rag_id) async for rag_id in a.rag_store.values_list("id",flat=True) ]
 
         
         context = await self.__get_agent_context(agent_id, conversation_id)
-
-        
-        qs : QuerryStrategy =  QuerryFactory.create_querry_strategy(provider=LLMProvider(agent_provider_model.provider), 
+        qs : QuerryStrategy =  QuerryFactory.create_querry_strategy(provider=LLMProvider(agent_provider_model.provider),
                                              model=agent_provider_model.model_name, 
                                              egress_key=a.egress_key,
-                                             context=context
+                                             context=context,
+                                             company_id=company_id,
+                                             rag_collections=rag_stores
                                             )
 
         res = await qs.querryAgent(payload.text)
@@ -84,3 +86,10 @@ class AgentService:
 
     def patch_agent(self, companyId: int, agentId:int , payload:PatchAgentDto):
         raise NotImplemented
+
+    def add_rag_store(self, company_id, agent_id, store_id):
+        RagStore.objects.aget(id=store_id)
+
+        a = Agent.objects.get(id=agent_id)
+        a.rag_store.add(store_id)
+        return

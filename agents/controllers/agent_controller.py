@@ -56,5 +56,10 @@ class AgentController(ControllerBase):
                                 ):
         r_mes, new_conversation = await self.__agent_service.create_conversation(company_id, agent_id, payload)
         return asdict(CreateConversationDto(conv_id=new_conversation.pk, reply=AgentReplyDto(r_mes.conv_order, r_mes.content)))
+
+    @http_patch("/{company_id}/{agent_id}/{store_id}")
+    def add_store_agent(self, company_id: int, agent_id: int, store_id: int):
+        self.__agent_service.add_rag_store(company_id, agent_id, store_id)
+        return 200
         
         
