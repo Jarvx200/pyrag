@@ -46,7 +46,7 @@ class IAgentContext(IGettableContext):
         return new_message
 
 
-class AgentRedisContext(IAgentContext, IMessageAddableContext):
+class AgentRedisContext(IAgentContext, IDecorableContext):
     __PREFIX = "CONVO"
     def __init__(self,
                  rclient:Redis,
@@ -80,7 +80,7 @@ class AgentRedisContext(IAgentContext, IMessageAddableContext):
 
 
 
-class AgentDbContext(IAgentContext, IMessageAddableContext):
+class AgentDbContext(IAgentContext, IDecorableContext):
     def __init__(self, conversation_id: int, agent_id: int) -> None:
         super().__init__(conversation_id, agent_id)
 

@@ -1,6 +1,6 @@
 from ninja_extra import NinjaExtraAPI
 from agents.controllers import agent_controller
-
+from rag.controller.rag_store_controller import RagCorpusController
 
 api = NinjaExtraAPI(
     app_name="PyRAG",
@@ -9,4 +9,5 @@ api = NinjaExtraAPI(
 )
 
 api.register_controllers(agent_controller.AgentController)
+api.register_controllers(RagCorpusController)
 

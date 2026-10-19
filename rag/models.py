@@ -1,3 +1,36 @@
-from django.db import models
+from dataclasses import dataclass
 
-# Create your models here.
+from django.db import models
+from ninja import Schema
+
+from agents.models import Agent
+from tenant_api.models import Company
+
+
+class RagStore(models.Model):
+    name = models.CharField(max_length=64)
+    description = models.TextField(blank=True)
+
+    company = models.ForeignKey(Company, on_delete=models.CASCADE)
+    agents = models.ManyToManyField(Agent, null=True, blank=True)
+
+class DocumentTypes(models.TextChoices):
+    PDF = "PDF", 'pdf'
+    XLS = "XLS", 'xls'
+    CSV = "CSV", 'csv'
+    PHOTO = "PHOTO", 'photo'
+
+class Document(models.Model):
+    name = models.CharField(max_length=64)
+    description = models.TextField(blank=True)
+    company = models.ForeignKey(Company, on_delete=models.CASCADE)
+    rag_store = models.ForeignKey(RagStore, on_delete=models.CASCADE)
+    doc_type = models.CharField(max_length=32, choices=DocumentTypes.choices, default=DocumentTypes.PDF)
+
+@dataclass(frozen=True)
+class QdrantDocument(Schema):
+    document_id: int
+    company_id: int
+    filename: str
+    text: str
+    chunk_index: int

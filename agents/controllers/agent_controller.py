@@ -37,6 +37,7 @@ class AgentController(ControllerBase):
         agent = self.__agent_service.create_agent(companyId, payload)
         return 201, AgentCreatedDto(agent.pk)
 
+    # mark 200
     @http_post("/{company_id}/{agent_id}/query/{conv_id}")
     async def query_agent(self, 
                     company_id: int, 
