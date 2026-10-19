@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AgentCanvas, type Agent } from './components/AgentCanvas'
 import { CreateAgentModal, type AgentForm, type ProviderModel } from './components/CreateAgentModal'
+import { AgentChatModal } from './components/AgentChatModal'
 
 const apiBase = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
 const companyId = import.meta.env.VITE_COMPANY_ID ?? '1'
@@ -19,11 +20,12 @@ function App() {
   const [providers, setProviders] = useState<string[]>([])
   const [providerModels, setProviderModels] = useState<ProviderModel[]>([])
   const [selectedProvider, setSelectedProvider] = useState('')
+  const [chatAgent, setChatAgent] = useState<Agent>()
 
   useEffect(() => {
     const loadAgents = async () => {
       try {
-        const response = await fetch(`${apiBase}/api/v1/agent/${companyId}`)
+        const response = await fetch(`${apiBase}/api/v1/agent/company/${companyId}`)
         if (!response.ok) throw new Error(`Could not load agents (${response.status})`)
         const data = (await response.json()) as Agent[]
         setAgents(data)
@@ -73,7 +75,7 @@ function App() {
     setSaving(true)
     setError('')
     try {
-      const response = await fetch(`${apiBase}/api/v1/agent/${companyId}`, {
+      const response = await fetch(`${apiBase}/api/v1/agent/company/${companyId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -115,13 +117,14 @@ function App() {
       </div>
 
       <section className="relative min-h-screen" aria-label="Agent canvas">
-        <AgentCanvas agents={agents} loading={loading} selectedId={selectedId} onSelect={setSelectedId} onCreate={() => setShowCreate(true)} />
+        <AgentCanvas agents={agents} loading={loading} selectedId={selectedId} onSelect={setSelectedId} onChat={setChatAgent} onCreate={() => setShowCreate(true)} />
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2"><div className="join bg-base-100/90 shadow-lg"><button className="btn btn-sm join-item">−</button><span className="flex items-center px-3 text-xs text-base-content/60">100%</span><button className="btn btn-sm join-item">＋</button></div></div>
       </section>
 
       {error && <div role="alert" className="alert alert-error fixed bottom-6 left-6 z-20 w-auto max-w-sm shadow-lg"><span>{error}</span></div>}
 
       {showCreate && <CreateAgentModal form={form} providers={providers} providerModels={providerModels} selectedProvider={selectedProvider} saving={saving} onClose={() => setShowCreate(false)} onSubmit={createAgent} onFormChange={setForm} onProviderChange={setSelectedProvider} />}
+      {chatAgent && <AgentChatModal agent={chatAgent} apiBase={apiBase} companyId={companyId} onClose={() => setChatAgent(undefined)} onError={setError} />}
     </main>
   )
 }
