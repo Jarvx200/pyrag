@@ -1,6 +1,8 @@
 from ninja import Schema
 from dataclasses import dataclass
 
+from agents.models import MessageSender
+
 
 @dataclass(frozen=True)
 class AgentCreatedDto:
@@ -24,5 +26,15 @@ class CreateConversationDto:
     conv_id: int
     reply: AgentReplyDto
 
+@dataclass(frozen=True)
+class GetConversationDto:
+    id: int
+    content: str
+    sender: str
+
+@dataclass(frozen=True)
+class GetConversationsDto:
+    id: int
+    date: str
 
 

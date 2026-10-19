@@ -99,3 +99,10 @@ class AgentService:
 
     def get_provider_models(self, provider: str):
         return list(ProviderModels.objects.filter(provider=provider).values_list('id', 'model_name', 'model_slug'))
+
+    async def get_conversation(self, company_id, agent_id, conv_id):
+        context = await self.__get_agent_context(agent_id, conv_id)
+        return await context.get_all()
+
+    def get_conversations(self, company_id, agent_id):
+        return list(Conversation.objects.filter(agent_id=agent_id))
