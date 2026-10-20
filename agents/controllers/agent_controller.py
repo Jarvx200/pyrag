@@ -84,7 +84,7 @@ class AgentController(ControllerBase):
                                 agent_id: int,
                                 ):
         conversations = self.__agent_service.get_conversations(company_id, agent_id)
-        return [GetConversationsDto(c.id, c.start_date) for c in conversations]
+        return [GetConversationsDto(c.id, c.start_date, title=(c.title if c.title else "Unnamed")) for c in conversations]
 
 
     @http_patch("/company/{company_id}/agent/{agent_id}/store/{store_id}")

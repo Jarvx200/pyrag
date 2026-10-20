@@ -12,6 +12,7 @@ from core.config.redis import get_redis
 
 
 class AgentService:
+
     def create_agent(self, companyId: int, createAgentDto: CreateAgentDto):
         agent = Agent.objects.create(
             name = createAgentDto.name,
@@ -78,6 +79,9 @@ class AgentService:
         c_id = new_conversation.id
 
         res = await self.query_agent(company_id=company_id, agent_id=agent_id, conversation_id=c_id, payload=payload)
+
+        new_conversation.title = res.content[:32]
+        await new_conversation.asave()
 
         return res, new_conversation
 

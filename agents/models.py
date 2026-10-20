@@ -65,6 +65,7 @@ class Agent(models.Model):
     company = models.ForeignKey(Company, on_delete=models.CASCADE)
 
 class Conversation(models.Model):
+    title = models.CharField(max_length=32, null=True)
     agent = models.ForeignKey(Agent, on_delete=models.SET_NULL, null=True, related_name="conversations")
     start_date = models.DateTimeField(default=timezone.now)
 

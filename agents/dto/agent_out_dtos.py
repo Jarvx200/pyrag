@@ -36,5 +36,6 @@ class GetConversationDto:
 class GetConversationsDto:
     id: int
     date: str
+    title: str
 
 
