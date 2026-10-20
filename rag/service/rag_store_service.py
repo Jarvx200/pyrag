@@ -7,7 +7,7 @@ from qdrant_client.http.models import PointStruct
 from agents.models import Agent
 from core.config.qdrant import get_qdrant
 from rag.controller.dto import RagStoreInDto
-from rag.controller.dto.RagStoreInDto import CreateRagStoreInDto
+from rag.controller.dto.RagStoreInDto import CreateRagStoreInDto, PatchRagStoreInDto
 from rag.models import RagStore, Document, QdrantDocument
 from rag.service.document_parser.document_parser import DocumentParserStrategy, DocumentParserStrategyFactory
 from sentence_transformers import SentenceTransformer
@@ -45,6 +45,27 @@ class RagStoreService:
     def get_store(self, store_id)->RagStore:
         store = RagStore.objects.get(pk=store_id)
         return store
+
+    def update_store(self, company_id: int, store_id: int, payload: PatchRagStoreInDto):
+        store = RagStore.objects.get(id=store_id, company_id=company_id)
+        updates = {
+            key: value for key, value in {
+                "name": payload.name,
+                "description": payload.description,
+            }.items() if value is not None
+        }
+        for field, value in updates.items():
+            setattr(store, field, value)
+        if updates:
+            store.save(update_fields=list(updates))
+
+    async def delete_store(self, company_id: int, store_id: int):
+        store = await RagStore.objects.aget(id=store_id, company_id=company_id)
+        qdrant = get_qdrant()
+        collection_name = self.qdrant_collection_key(company_id, store_id)
+        if await qdrant.collection_exists(collection_name):
+            await qdrant.delete_collection(collection_name)
+        await store.adelete()
 
     async def upload_to_store(self, document, company_id: int, store_id: int):
         qdrant = get_qdrant()
@@ -93,7 +114,6 @@ class RagStoreService:
     def get_agent_stores(self, company_id, agent_id):
         a = Agent.objects.prefetch_related('rag_store').get(pk=agent_id)
         return a.rag_store.all()
-
 
 
 

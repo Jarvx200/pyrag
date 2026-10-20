@@ -17,8 +17,9 @@ class AgentQueryDto(Schema):
 
 @dataclass(frozen=True)
 class PatchAgentDto(Schema):
-    name: str | None
-    description: str | None
-    active: bool | None
-    ingress_key : int | None
-    provider_model : int | None
+    name: str | None = None
+    description: str | None = None
+    active: bool | None = None
+    ingress_key: int | None = None
+    provider_model: int | None = None
+    egress_key: str | None = None

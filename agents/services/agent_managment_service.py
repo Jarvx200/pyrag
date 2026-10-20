@@ -60,7 +60,7 @@ class AgentService:
         
         context = await self.__get_agent_context(agent_id, conversation_id)
         qs : QuerryStrategy =  QuerryFactory.create_querry_strategy(provider=LLMProvider(agent_provider_model.provider),
-                                             model=agent_provider_model.model_name, 
+                                             model=agent_provider_model.model_slug, 
                                              egress_key=a.egress_key,
                                              context=context,
                                              company_id=company_id,
@@ -89,7 +89,24 @@ class AgentService:
         return Agent.objects.select_related('provider_model').filter(company=companyId)
 
     def patch_agent(self, companyId: int, agentId:int , payload:PatchAgentDto):
-        raise NotImplemented
+        agent = Agent.objects.get(id=agentId, company_id=companyId)
+        updates = {
+            key: value for key, value in {
+                "name": payload.name,
+                "description": payload.description,
+                "active": payload.active,
+                "ingress_key_id": payload.ingress_key,
+                "provider_model_id": payload.provider_model,
+                "egress_key": payload.egress_key,
+            }.items() if value is not None
+        }
+        for field, value in updates.items():
+            setattr(agent, field, value)
+        if updates:
+            agent.save(update_fields=list(updates))
+
+    def delete_agent(self, company_id: int, agent_id: int):
+        Agent.objects.filter(id=agent_id, company_id=company_id).delete()
 
     def add_rag_store(self, company_id, agent_id, store_id):
         RagStore.objects.aget(id=store_id)

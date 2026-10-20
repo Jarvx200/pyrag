@@ -1,5 +1,6 @@
 from ninja import Schema
 from dataclasses import dataclass
+from datetime import datetime
 
 from agents.models import MessageSender
 
@@ -13,6 +14,7 @@ class CompanyAgentDto:
     id: int 
     name: str
     description: str
+    active: bool
     provider_company: str
     slug: str
 
@@ -35,7 +37,5 @@ class GetConversationDto:
 @dataclass(frozen=True)
 class GetConversationsDto:
     id: int
-    date: str
+    date: datetime
     title: str
-
-

@@ -7,3 +7,7 @@ from ninja import Schema
 class CreateRagStoreInDto(Schema):
     name: str
     description: str
+
+class PatchRagStoreInDto(Schema):
+    name: str | None = None
+    description: str | None = None
