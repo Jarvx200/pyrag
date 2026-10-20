@@ -12,10 +12,11 @@ type AgentCanvasProps = {
   selectedId?: number
   onSelect: (id: number) => void
   onChat: (agent: Agent) => void
+  onRag: (agent: Agent) => void
   onCreate: () => void
 }
 
-export function AgentCanvas({ agents, loading, selectedId, onSelect, onChat, onCreate }: AgentCanvasProps) {
+export function AgentCanvas({ agents, loading, selectedId, onSelect, onChat, onRag, onCreate }: AgentCanvasProps) {
   return (
     <div className="absolute left-1/2 top-1/2 w-full max-w-5xl -translate-x-1/2 -translate-y-1/2 px-8">
       {loading ? (
@@ -33,6 +34,7 @@ export function AgentCanvas({ agents, loading, selectedId, onSelect, onChat, onC
                 <div><h2 className="card-title text-base">{agent.name}</h2><p className="mt-1 text-xs text-base-content/50">{agent.provider_company} · {agent.slug}</p></div>
                 <p className="line-clamp-2 text-xs leading-relaxed text-base-content/60">{agent.description || 'No description added yet.'}</p>
                 <span className="btn btn-primary btn-xs mt-1 w-fit" onClick={(event) => { event.stopPropagation(); onChat(agent) }}>Chat with agent</span>
+                <span className="btn btn-outline btn-secondary btn-xs mt-1 w-fit" onClick={(event) => { event.stopPropagation(); onRag(agent) }}>RAG stores</span>
               </div>
             </button>
           ))}

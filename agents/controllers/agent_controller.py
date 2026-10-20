@@ -1,6 +1,6 @@
 from dataclasses import asdict
 
-from ninja_extra import api_controller, ControllerBase,http_post,http_get,http_patch
+from ninja_extra import api_controller, ControllerBase, http_post, http_get, http_patch, http_delete
 from agents.dto.agent_in_dots import CreateAgentDto, AgentQueryDto, PatchAgentDto
 from agents.dto.agent_out_dtos import AgentCreatedDto, CompanyAgentDto, AgentReplyDto, CreateConversationDto, \
     GetConversationDto, GetConversationsDto
@@ -87,9 +87,14 @@ class AgentController(ControllerBase):
         return [GetConversationsDto(c.id, c.start_date, title=(c.title if c.title else "Unnamed")) for c in conversations]
 
 
-    @http_patch("/company/{company_id}/agent/{agent_id}/store/{store_id}")
+    @http_post("/company/{company_id}/agent/{agent_id}/store/{store_id}")
     def add_store_agent(self, company_id: int, agent_id: int, store_id: int):
         self.__agent_service.add_rag_store(company_id, agent_id, store_id)
+        return 200
+
+    @http_delete("/company/{company_id}/agent/{agent_id}/store/{store_id}")
+    def delete_store_agent(self, company_id: int, agent_id: int, store_id: int):
+        self.__agent_service.delete_store(company_id, agent_id, store_id)
         return 200
 
 

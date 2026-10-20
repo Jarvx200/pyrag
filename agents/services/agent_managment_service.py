@@ -110,3 +110,7 @@ class AgentService:
 
     def get_conversations(self, company_id, agent_id):
         return list(Conversation.objects.filter(agent_id=agent_id))
+
+    def delete_store(self, company_id, agent_id, store_id):
+        agent = Agent.objects.get(id=agent_id, company_id=company_id)
+        agent.rag_store.remove(store_id)

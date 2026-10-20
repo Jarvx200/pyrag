@@ -11,8 +11,9 @@ class RagCorpusController(ControllerBase):
         self.__rag_store_service = rag_store_service
 
     @http_post("/{company_id}/store", tags=["Store"], response={201: RagStoreOutDto.CreateRagStoreOutDto})
-    def create_store(self, company_id: int, payload: RagStoreInDto.CreateRagStoreInDto):
-        return RagStoreOutDto.CreateRagStoreOutDto(self.__rag_store_service.create_store(company_id, payload).id)
+    async def create_store(self, company_id: int, payload: RagStoreInDto.CreateRagStoreInDto):
+        store = await self.__rag_store_service.create_store(company_id, payload)
+        return RagStoreOutDto.CreateRagStoreOutDto(store.id)
 
     @http_get("/{company_id}/store/{store_id}", tags=["Store"])
     def get_store(self, company_id: int, store_id: int):
@@ -24,7 +25,8 @@ class RagCorpusController(ControllerBase):
             company_id=company_id,
         )
 
-    @http_post("/{company_id}/store/{store_id}/upload", tags=["Corpus"], response={201: RagStoreOutDto.CreateRagStoreOutDto})
+
+    @http_post("/company/{company_id}/store/{store_id}/upload", tags=["Corpus"], response={201: RagStoreOutDto.CreateRagStoreOutDto})
     async def upload_document(self,
                 document: UploadedFile,
                 company_id: int,
@@ -36,7 +38,7 @@ class RagCorpusController(ControllerBase):
             file_name=u_doc.name,
         )
 
-    @http_get("/{company_id}/stores", tags=['Store'], response={200: list[RagStoreOutDto.GetRagStoreOutDto]})
+    @http_get("/company/{company_id}/stores", tags=['Store'], response={200: list[RagStoreOutDto.GetRagStoreOutDto]})
     def get_stores(self, company_id: int):
         rag_stores = self.__rag_store_service.get_company_stores(company_id)
         store_dtos = []
@@ -50,5 +52,23 @@ class RagCorpusController(ControllerBase):
 
         return store_dtos
 
+    @http_get("/company/{company_id}/agent/{agent_id}/stores")
+    def get_agent_stores(self, company_id: int, agent_id: int):
+        a_stores = self.__rag_store_service.get_agent_stores(company_id, agent_id)
+        store_dtos = []
+
+        for rs in a_stores:
+            store_dtos.append(RagStoreOutDto.GetRagStoreOutDto(
+                id=rs.pk,
+                name=rs.name,
+                description=rs.description,
+                company_id=company_id,
+            ))
+
+        return store_dtos
 
 
+    @http_get("/company/{company_id}/agent/{agent_id}/stores/count", response={200:int})
+    def get_agent_store_count(self, company_id: int, agent_id: int):
+        a_stores = self.__rag_store_service.get_agent_stores(company_id, agent_id)
+        return a_stores.count()

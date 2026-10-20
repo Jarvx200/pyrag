@@ -4,6 +4,7 @@ from click.decorators import R
 from qdrant_client.conversions.common_types import VectorParams, Distance
 from qdrant_client.http.models import PointStruct
 
+from agents.models import Agent
 from core.config.qdrant import get_qdrant
 from rag.controller.dto import RagStoreInDto
 from rag.controller.dto.RagStoreInDto import CreateRagStoreInDto
@@ -23,15 +24,16 @@ class RagStoreService:
     def qdrant_collection_key(company_id: int, store_id: int):
         return f"RAG-{company_id}-{store_id}"
 
-    def create_store(self, company_id: int, payload: CreateRagStoreInDto) -> RagStore:
+    async def create_store(self, company_id: int, payload: CreateRagStoreInDto) -> RagStore:
         qdrant = get_qdrant()
-        store = RagStore.objects.create(name=payload.name, description=payload.description, company_id=company_id)
+        store = await RagStore.objects.acreate(name=payload.name, description=payload.description, company_id=company_id)
 
-        if qdrant.collection_exists(RagStoreService.qdrant_collection_key(company_id, store.pk)):
+        collection_name = RagStoreService.qdrant_collection_key(company_id, store.pk)
+        if await qdrant.collection_exists(collection_name):
             raise RuntimeError(f"RagStore with name {payload.name} already exists")
 
-        qdrant.create_collection(
-            collection_name=RagStoreService.qdrant_collection_key(company_id, store.pk),
+        await qdrant.create_collection(
+            collection_name=collection_name,
             vectors_config= VectorParams (
                 size=384,
                 distance=Distance.DOT,
@@ -88,7 +90,9 @@ class RagStoreService:
         c = Company.objects.prefetch_related('rag_store').get(pk=company_id)
         return c.rag_store.all()
 
-
+    def get_agent_stores(self, company_id, agent_id):
+        a = Agent.objects.prefetch_related('rag_store').get(pk=agent_id)
+        return a.rag_store.all()
 
 
 
